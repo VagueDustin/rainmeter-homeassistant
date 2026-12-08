@@ -87,6 +87,8 @@ Both skins keep their tunables in a `[Variables]` block at the top: panel width 
 
 **KDE widgets (now playing 1.1.0, status board 1.4.0).** Glass panels, panels sized to their content, scrolling long lines, the source line in the second accent, sharper text, and a single **Scale** setting for projectors and TVs. See [kde/README.md](kde/README.md).
 
+**KDE widgets without a panel (now playing 1.2.0, status board 1.5.0).** The widgets now sit straight on the wallpaper: a soft shadow in the shape of the text keeps them readable on bright wallpapers, where the glass panel's white tint washed the text out. The status board has a new layout (large clock, the first stat large, chips as a coloured dot and a name), and now playing shows a rounded cover with the artist and source lines in the cover's two colours. The glass panel is still there as a setting, off by default. The Rainmeter skins are unchanged apart from the version number. See [kde/README.md](kde/README.md).
+
 The status board additionally has:
 
 - `Position` sets where it sits along the top edge: `0` left, `1` centre (default), `2` right, always with `Margin` padding on both axes.
