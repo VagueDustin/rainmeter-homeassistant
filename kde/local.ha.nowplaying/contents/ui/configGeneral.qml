@@ -22,6 +22,8 @@ KCM.SimpleKCM {
     property alias cfg_scrollSpeed: scrollSpeed.value
     property alias cfg_bottomOffset: bottomOffset.value
     property alias cfg_frosted: frosted.checked
+    property alias cfg_showPanel: showPanel.checked
+    property alias cfg_softShadow: softShadow.checked
     property alias cfg_frostTint: frostTint.text
 
     Kirigami.FormLayout {
@@ -48,7 +50,7 @@ KCM.SimpleKCM {
             opacity: 0.7
             font: Kirigami.Theme.smallFont
         }
-        QQC2.SpinBox { id: minWidth; from: 200; to: 2000; Kirigami.FormData.label: i18n("Minimum panel width:") }
+        QQC2.SpinBox { id: minWidth; from: 200; to: 2000; Kirigami.FormData.label: i18n("Minimum width:") }
         QQC2.SpinBox { id: maxTextWidth; from: 120; to: 2000; Kirigami.FormData.label: i18n("Maximum text width:") }
         QQC2.SpinBox { id: scrollSpeed; from: 10; to: 200; Kirigami.FormData.label: i18n("Scroll speed (px/s):") }
         QQC2.Label {
@@ -56,13 +58,15 @@ KCM.SimpleKCM {
             opacity: 0.7
             font: Kirigami.Theme.smallFont
         }
-        QQC2.SpinBox { id: artSize; from: 64; to: 400; Kirigami.FormData.label: i18n("Artwork / panel height:") }
-        QQC2.SpinBox { id: bottomOffset; from: 0; to: 64; Kirigami.FormData.label: i18n("Lift panel off the widget bottom (px):") }
+        QQC2.SpinBox { id: artSize; from: 64; to: 400; Kirigami.FormData.label: i18n("Artwork height:") }
+        QQC2.SpinBox { id: bottomOffset; from: 0; to: 64; Kirigami.FormData.label: i18n("Lift off the widget bottom (px):") }
         QQC2.SpinBox { id: radius; from: 0; to: 48; Kirigami.FormData.label: i18n("Corner radius:") }
         QQC2.TextField { id: fontFamily; Kirigami.FormData.label: i18n("Font:"); placeholderText: i18n("System default") }
         QQC2.SpinBox { id: titleSize; from: 8; to: 72; Kirigami.FormData.label: i18n("Title size (px):") }
         QQC2.SpinBox { id: artistSize; from: 8; to: 72; Kirigami.FormData.label: i18n("Artist size (px):") }
-        QQC2.CheckBox { id: frosted; text: i18n("Frosted glass panel") }
+        QQC2.CheckBox { id: softShadow; enabled: !showPanel.checked; text: i18n("Soft shadow behind the text (no panel)") }
+        QQC2.CheckBox { id: showPanel; text: i18n("Draw a panel behind the cover and text") }
+        QQC2.CheckBox { id: frosted; enabled: showPanel.checked; text: i18n("Frosted glass panel") }
         QQC2.TextField { id: frostTint; enabled: frosted.checked; Kirigami.FormData.label: i18n("Glass tint (#AARRGGBB):") }
         QQC2.TextField { id: panelColor; enabled: !frosted.checked; Kirigami.FormData.label: i18n("Panel colour (#AARRGGBB):") }
         QQC2.TextField { id: shadowColor; Kirigami.FormData.label: i18n("Text shadow (#AARRGGBB):") }

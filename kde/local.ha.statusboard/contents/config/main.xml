@@ -13,7 +13,9 @@
     <entry name="position" type="Int"><default>1</default></entry>
     <!-- Upper bound: the board is as wide as its content, up to this. -->
     <entry name="panelWidth" type="Int"><default>680</default></entry>
-    <entry name="showPanel" type="Bool"><default>true</default></entry>
+    <!-- Off: the text floats on the wallpaper, kept readable by a soft shadow (Glow.qml). -->
+    <entry name="showPanel" type="Bool"><default>false</default></entry>
+    <entry name="softShadow" type="Bool"><default>true</default></entry>
     <!-- Scales every size (text, padding, art, panel). 1.0 suits a desktop monitor; a projector or TV
          seen from across a room reads better around 1.25 with minTextSize 16. -->
     <entry name="uiScale" type="Double"><default>1.0</default></entry>
@@ -25,7 +27,7 @@
     <!-- Frosted glass (Frost.qml): frostTint + light sheen, edge and shadow; panelColor when off. -->
     <entry name="frosted" type="Bool"><default>true</default></entry>
     <entry name="frostTint" type="String"><default>#1fffffff</default></entry>
-    <entry name="mutedColor" type="String"><default>#aab2be</default></entry>
+    <entry name="mutedColor" type="String"><default>#e3e7ec</default></entry>
     <entry name="shadowColor" type="String"><default>#eb000000</default></entry>
   </group>
 </kcfg>
