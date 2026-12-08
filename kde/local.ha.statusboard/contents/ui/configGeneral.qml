@@ -15,6 +15,7 @@ KCM.SimpleKCM {
     property alias cfg_position: position.currentIndex
     property alias cfg_panelWidth: panelWidth.value
     property alias cfg_showPanel: showPanel.checked
+    property alias cfg_softShadow: softShadow.checked
     property alias cfg_radius: radius.value
     property alias cfg_fontFamily: fontFamily.text
     property alias cfg_panelColor: panelColor.text
@@ -65,10 +66,11 @@ KCM.SimpleKCM {
             model: [i18n("Left"), i18n("Centre"), i18n("Right")]
         }
         QQC2.SpinBox { id: panelWidth; from: 300; to: 2000; Kirigami.FormData.label: i18n("Maximum board width:") }
-        QQC2.CheckBox { id: showPanel; text: i18n("Draw a panel behind the text") }
-        QQC2.SpinBox { id: radius; from: 0; to: 48; Kirigami.FormData.label: i18n("Corner radius:") }
         QQC2.TextField { id: fontFamily; Kirigami.FormData.label: i18n("Font:"); placeholderText: i18n("System default") }
-        QQC2.CheckBox { id: frosted; text: i18n("Frosted glass panel") }
+        QQC2.CheckBox { id: softShadow; enabled: !showPanel.checked; text: i18n("Soft shadow behind the text (no panel)") }
+        QQC2.CheckBox { id: showPanel; text: i18n("Draw a panel behind the text") }
+        QQC2.SpinBox { id: radius; enabled: showPanel.checked; from: 0; to: 48; Kirigami.FormData.label: i18n("Corner radius:") }
+        QQC2.CheckBox { id: frosted; enabled: showPanel.checked; text: i18n("Frosted glass panel") }
         QQC2.TextField { id: frostTint; enabled: frosted.checked; Kirigami.FormData.label: i18n("Glass tint (#AARRGGBB):") }
         QQC2.TextField { id: panelColor; enabled: !frosted.checked; Kirigami.FormData.label: i18n("Panel colour (#AARRGGBB):") }
         QQC2.TextField { id: mutedColor; Kirigami.FormData.label: i18n("Muted text colour:") }

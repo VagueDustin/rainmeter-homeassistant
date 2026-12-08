@@ -10,7 +10,7 @@ Two Rainmeter skins driven by Home Assistant, with no access token stored on the
 
 ![HA Status Board](screenshots/statusboard.png)
 
-They are designed to share a screen (same panel fill, corner radius and shadowed text) and to place themselves at any resolution without hardcoded coordinates. The now-playing panel sits bottom-left, and the status board picks its spot along the top edge with a `Position` variable (left, centre or right). Both panels are translucent, so the wallpaper showing through the screenshots above is just a desktop, not part of the skin.
+They are designed to share a screen (same panel fill, corner radius and shadowed text) and to place themselves at any resolution without hardcoded coordinates. The now-playing panel sits bottom-left, and the status board picks its spot along the top edge with a `Position` variable (left, centre or right). Both panels are translucent, so the wallpaper showing through the screenshots above is just a desktop, not part of the skin. Those two screenshots are the Rainmeter skins on Windows; the KDE Plasma widgets look different and are shown in [kde/README.md](kde/README.md).
 
 
 ## Why it works this way
@@ -86,6 +86,10 @@ Both skins keep their tunables in a `[Variables]` block at the top: panel width 
 **Second accent colour (now playing, 1.1.0).** `nowplaying.py` publishes a second colour next to the first: `rgb2`, `hex2` and `rgb2_rm`, in the same shapes as `rgb`, `hex` and `rgb_rm`. It is the cover's next distinct hue (at least 40 degrees from the first, with a real share of the pixels), or, for a one-colour cover, the cover's own neutral tone, so a red-on-cream sleeve gives red and cream rather than red and an invented colour. The KDE widget tints its source line with it; a skin can use it for any second line or a two-colour design.
 
 **KDE widgets (now playing 1.1.0, status board 1.4.0).** Glass panels, panels sized to their content, scrolling long lines, the source line in the second accent, sharper text, and a single **Scale** setting for projectors and TVs. See [kde/README.md](kde/README.md).
+
+**KDE widgets without a panel (now playing 1.2.0, status board 1.5.0).** The widgets now sit straight on the wallpaper: a soft shadow in the shape of the text keeps them readable on bright wallpapers, where the glass panel's white tint washed the text out. The status board has a new layout (large clock, the first stat large, chips as a coloured dot and a name), and now playing shows a rounded cover with the artist and source lines in the cover's two colours. The glass panel is still there as a setting, off by default. The Rainmeter skins are unchanged apart from the version number. See [kde/README.md](kde/README.md).
+
+![The KDE widgets on a Plasma 6 desktop](screenshots/kde-desktop.png)
 
 The status board additionally has:
 

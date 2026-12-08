@@ -4,11 +4,13 @@
  *
  * A clock with two rows underneath, both driven entirely by
  * /local/statusboard.json from the unchanged Home Assistant package:
- *   STATS  up to 4 slots, a label over a value
- *   CHIPS  up to 6 slots, a coloured name over a sub-line
- * Empty slots hide, empty rows collapse, and the panel follows: it is as
+ *   STATS  up to 4 slots: the first one large, the rest beside it
+ *   CHIPS  up to 6 slots: a coloured dot, a name and a sub-line
+ * Empty slots hide, empty rows collapse, and the board follows: it is as
  * wide as its content (capped by panelWidth and the widget's own width)
- * and as tall, so there is no empty band around a short board.
+ * and as tall. There is no panel by default: a soft shadow in the shape of
+ * the text (Glow.qml) keeps it readable on any wallpaper; showPanel brings
+ * the frosted glass (Frost.qml) or plain panel back.
  * Time and date come from this machine, so the clock keeps ticking if HA
  * goes away.
  *
@@ -121,14 +123,21 @@ PlasmoidItem {
         Layout.minimumHeight: root.px(120)
 
         readonly property color muted: root.cfg.mutedColor
-        readonly property int pad: root.px(18)  // left/right padding inside the panel
+        readonly property bool panel: root.cfg.showPanel
+        // Padding inside the panel; without one the text sits on the board's own edge.
+        readonly property int padX: panel ? root.px(18) : 0
+        readonly property int padY: panel ? root.px(12) : 0
+        // The text lines up on the same side the board does.
+        readonly property int hAlign: root.cfg.position === 0 ? Qt.AlignLeft
+                                    : root.cfg.position === 2 ? Qt.AlignRight
+                                    : Qt.AlignHCenter
 
         Item {
             id: board
             objectName: "board"
             // Sized to the content, never wider than panelWidth or the widget.
-            readonly property real naturalWidth: Math.min(root.px(root.cfg.panelWidth), Math.ceil(content.implicitWidth) + 2 * stage.pad)
-            readonly property real naturalHeight: Math.ceil(content.implicitHeight) + 2 * content.anchors.topMargin
+            readonly property real naturalWidth: Math.min(root.px(root.cfg.panelWidth), Math.ceil(content.implicitWidth) + 2 * stage.padX)
+            readonly property real naturalHeight: Math.ceil(content.implicitHeight) + 2 * stage.padY
             width: Math.min(stage.width, naturalWidth)
             height: naturalHeight
             y: 0
@@ -138,61 +147,97 @@ PlasmoidItem {
             Behavior on width { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
             Behavior on height { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
 
-            // Frosted glass (Frost.qml) or the plain translucent panel.
+            // Optional panel: frosted glass (Frost.qml) or the plain translucent colour.
             Frost {
                 objectName: "frost"
                 anchors.fill: parent
-                visible: root.cfg.showPanel && root.cfg.frosted
+                visible: stage.panel && root.cfg.frosted
                 radius: root.px(root.cfg.radius)
                 tint: root.cfg.frostTint
             }
             Rectangle {
                 anchors.fill: parent
-                visible: root.cfg.showPanel && !root.cfg.frosted
+                visible: stage.panel && !root.cfg.frosted
                 radius: root.px(root.cfg.radius)
                 color: root.cfg.panelColor
+            }
+
+            // Without a panel, a soft shadow in the shape of the text (Glow.qml) carries readability.
+            Glow {
+                objectName: "glow"
+                anchors.fill: content
+                source: content
+                unit: root.cfg.uiScale > 0 ? root.cfg.uiScale : 1
+                visible: root.cfg.softShadow && !stage.panel
             }
 
             ColumnLayout {
                 id: content
                 objectName: "content"
                 anchors.top: parent.top
-                anchors.topMargin: root.px(9)
+                anchors.topMargin: stage.padY
                 anchors.left: parent.left
                 anchors.right: parent.right
-                anchors.leftMargin: stage.pad
-                anchors.rightMargin: stage.pad
-                spacing: root.px(3)
+                anchors.leftMargin: stage.padX
+                anchors.rightMargin: stage.padX
+                spacing: 0
 
-                // ---- clock ----
-                Txt {
-                    Layout.alignment: Qt.AlignHCenter
-                    text: Qt.formatTime(new Date(root.now), root.cfg.clockFormat)
-                    color: "white"
-                    font.pixelSize: root.px(44)
-                    font.weight: Font.Medium
+                // ---- clock: big digits, a small AM/PM beside them ----
+                RowLayout {
+                    id: clock
+                    Layout.alignment: stage.hAlign
+                    // The big font's line box is much taller than its digits.
+                    Layout.topMargin: -root.px(14)
+                    Layout.bottomMargin: -root.px(9)
+                    spacing: root.px(6)
+
+                    readonly property string full: Qt.formatTime(new Date(root.now), root.cfg.clockFormat)
+                    readonly property string marker: Qt.formatTime(new Date(root.now), "AP")
+                    readonly property bool split: marker !== "" && full.length > marker.length
+                                                  && full.toUpperCase().endsWith(marker.toUpperCase())
+
+                    Txt {
+                        Layout.alignment: Qt.AlignBaseline
+                        text: clock.split ? clock.full.slice(0, clock.full.length - clock.marker.length).trim() : clock.full
+                        color: "white"
+                        font.pixelSize: root.px(61)
+                        font.weight: Font.DemiBold
+                    }
+                    Txt {
+                        Layout.alignment: Qt.AlignBaseline
+                        visible: clock.split
+                        text: clock.split ? clock.full.slice(clock.full.length - clock.marker.length) : ""
+                        color: "white"
+                        font.pixelSize: root.fs(21)
+                        font.bold: true
+                        font.letterSpacing: root.px(1.5)
+                    }
                 }
                 Txt {
-                    Layout.alignment: Qt.AlignHCenter
-                    Layout.topMargin: -root.px(7)
+                    Layout.alignment: stage.hAlign
                     text: Qt.formatDate(new Date(root.now), root.cfg.dateFormat)
                     color: stage.muted
-                    font.pixelSize: root.fs(15)
-                    font.weight: Font.Medium
+                    font.pixelSize: root.fs(12)
+                    font.bold: true
+                    font.capitalization: Font.AllUppercase
+                    font.letterSpacing: root.px(2.4)
                 }
 
-                // Divider, only with a panel (as in the original).
+                // Short rule between the clock and the rows.
                 Rectangle {
-                    Layout.fillWidth: true
-                    Layout.topMargin: root.px(3)
-                    Layout.preferredHeight: 1
-                    color: Qt.rgba(1, 1, 1, 0.12)
-                    visible: root.cfg.showPanel && (root.stale || root.stats.length > 0 || root.chips.length > 0)
+                    Layout.alignment: stage.hAlign
+                    Layout.topMargin: root.px(12)
+                    Layout.bottomMargin: root.px(6)
+                    Layout.preferredWidth: root.px(35)
+                    Layout.preferredHeight: Math.max(2, root.px(2))
+                    radius: height / 2
+                    color: "white"
+                    visible: root.stale || root.stats.length > 0 || root.chips.length > 0
                 }
 
                 // ---- stale notice ----
                 Txt {
-                    Layout.alignment: Qt.AlignHCenter
+                    Layout.alignment: stage.hAlign
                     visible: root.stale
                     text: root.lastTs === 0 ? i18n("WAITING FOR HOME ASSISTANT") : i18n("NO LINK - LIVE DATA PAUSED")
                     color: "#ff6e6e"
@@ -201,88 +246,99 @@ PlasmoidItem {
                     font.letterSpacing: 1
                 }
 
-                // ---- stats: label over value ----
-                // Rows and columns take their natural width (centred, no
-                // stretching across empty space) and only shrink, eliding,
-                // when the board is capped narrower than the content.
+                // ---- stats: the first one large, the rest beside it on its baseline ----
+                // Rows and columns take their natural width and only shrink,
+                // eliding, when the board is capped narrower than the content.
                 RowLayout {
                     objectName: "statsRow"
-                    Layout.alignment: Qt.AlignHCenter
+                    Layout.alignment: stage.hAlign
                     Layout.fillWidth: true
                     Layout.maximumWidth: implicitWidth
                     visible: !root.stale && root.stats.length > 0
-                    spacing: root.px(18)
+                    spacing: root.px(11)
                     Repeater {
                         model: root.stats
                         ColumnLayout {
+                            required property var modelData
+                            required property int index
                             Layout.fillWidth: true
                             Layout.preferredWidth: implicitWidth
                             Layout.maximumWidth: implicitWidth
-                            spacing: 0
+                            Layout.alignment: Qt.AlignBaseline
+                            baselineOffset: statValue.y + statValue.baselineOffset
+                            spacing: -root.px(2)
                             Txt {
                                 Layout.fillWidth: true
-                                horizontalAlignment: Text.AlignHCenter
                                 visible: modelData.label !== ""
                                 text: modelData.label
                                 color: stage.muted
                                 elide: Text.ElideRight
                                 font.pixelSize: root.fs(10)
                                 font.bold: true
+                                font.capitalization: Font.AllUppercase
+                                font.letterSpacing: root.px(1.2)
                             }
                             Txt {
+                                id: statValue
                                 Layout.fillWidth: true
-                                horizontalAlignment: Text.AlignHCenter
-                                text: modelData.value
+                                // Unlabelled small stats read as one line: "set 70° · Fan".
+                                text: (index >= 2 && modelData.label === "" ? "·  " : "") + modelData.value
                                 color: modelData.color
                                 elide: Text.ElideRight
-                                font.pixelSize: root.px(21)
-                                font.weight: Font.Medium
+                                font.pixelSize: index === 0 ? root.px(27) : root.fs(16)
+                                font.weight: Font.DemiBold
                             }
                         }
                     }
                 }
 
-                // Second divider between the two rows, when both show.
-                Rectangle {
-                    Layout.fillWidth: true
-                    Layout.topMargin: root.px(2)
-                    Layout.preferredHeight: 1
-                    color: Qt.rgba(1, 1, 1, 0.12)
-                    visible: root.cfg.showPanel && !root.stale && root.stats.length > 0 && root.chips.length > 0
-                }
-
-                // ---- chips: coloured name over sub-line ----
+                // ---- chips: a coloured dot, the name, a sub-line ----
                 RowLayout {
                     objectName: "chipsRow"
-                    Layout.alignment: Qt.AlignHCenter
+                    Layout.alignment: stage.hAlign
+                    Layout.topMargin: root.px(9)
                     Layout.fillWidth: true
                     Layout.maximumWidth: implicitWidth
                     visible: !root.stale && root.chips.length > 0
-                    spacing: root.px(20)
+                    spacing: root.px(21)
                     Repeater {
                         model: root.chips
                         ColumnLayout {
+                            required property var modelData
                             Layout.fillWidth: true
                             Layout.preferredWidth: implicitWidth
                             Layout.maximumWidth: implicitWidth
-                            spacing: -root.px(2)
-                            Txt {
+                            Layout.alignment: Qt.AlignTop
+                            spacing: -root.px(1)
+                            RowLayout {
                                 Layout.fillWidth: true
-                                horizontalAlignment: Text.AlignHCenter
-                                text: modelData.name
-                                color: modelData.color
-                                elide: Text.ElideRight
-                                font.pixelSize: root.fs(14)
-                                font.bold: true
+                                spacing: root.px(6)
+                                Rectangle {
+                                    Layout.alignment: Qt.AlignVCenter
+                                    Layout.preferredWidth: root.px(8)
+                                    Layout.preferredHeight: root.px(8)
+                                    radius: width / 2
+                                    color: modelData.color
+                                }
+                                Txt {
+                                    Layout.fillWidth: true
+                                    text: modelData.name
+                                    color: "white"
+                                    elide: Text.ElideRight
+                                    font.pixelSize: root.fs(14)
+                                    font.bold: true
+                                    font.letterSpacing: root.px(1.2)
+                                }
                             }
                             Txt {
                                 Layout.fillWidth: true
-                                horizontalAlignment: Text.AlignHCenter
+                                Layout.leftMargin: root.px(14)
+                                visible: modelData.sub !== ""
                                 text: modelData.sub
                                 color: stage.muted
                                 elide: Text.ElideRight
-                                font.pixelSize: root.fs(11)
-                                font.weight: Font.Medium
+                                font.pixelSize: root.fs(12)
+                                font.weight: Font.DemiBold
                             }
                         }
                     }

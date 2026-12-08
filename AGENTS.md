@@ -58,9 +58,11 @@ verify.
   WebParser regex anchors the epoch capture to the closing brace because of `(?U)`.
 - The now-playing panel measures text with off-screen "extent probe" meters; a new text line that
   should affect panel width needs its own probe. Don't delete `[MeterCanvas]` in the status board.
-- The KDE widgets draw their glass without sampling the wallpaper (no `ShaderEffectSource` on the
-  containment): that crash-looped plasmashell in the NVIDIA GL driver. Text uses NativeRendering with
-  a 1 px raised shadow, and every size goes through `px()` / `fs()` so **Scale** and **Minimum text
+- The KDE widgets never sample the wallpaper (no `ShaderEffectSource` on the containment): that
+  crash-looped plasmashell in the NVIDIA GL driver. The soft text shadow (`Glow.qml`) and the optional
+  glass (`Frost.qml`) are built from the widget's own items; keep each file's two copies identical.
+  Text uses NativeRendering with a 1 px raised shadow, drawn on top of the soft shadow and never
+  through a layer, and every size goes through `px()` / `fs()` so **Scale** and **Minimum text
   size** keep working; don't hardcode pixel sizes.
 - Each panel's version appears in its skin's `[Metadata]` `Version=` and in the matching
   `kde/*/metadata.json`; keep them in step when bumping, and don't bump unless asked.
