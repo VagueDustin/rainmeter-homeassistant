@@ -7,6 +7,14 @@ local.ha.nowplaying/     HA Now Playing: cover art, source label, title, accent-
 local.ha.statusboard/    HA Status Board: clock, up to 4 stats and 6 chips
 ```
 
+![Both widgets on a Plasma 6 desktop](../screenshots/kde-desktop.png)
+
+| HA Status Board | HA Now Playing |
+| --- | --- |
+| ![HA Status Board on KDE](../screenshots/kde-statusboard.png) | ![HA Now Playing on KDE](../screenshots/kde-nowplaying.png) |
+
+These are real captures from a 1080p Plasma 6 desktop at 125% scale, with demonstration data and a plain generated wallpaper.
+
 Behaviour matches the skins: Now Playing is only visible while something is playing or paused, and the Status Board keeps its clock ticking but hides the rows and shows a notice when `ts` stops advancing for longer than the stale limit.
 
 What the widgets do differently from the skins:
